@@ -19,7 +19,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer}.app{width:min(10
 <body><main class="app">
 <noscript><div class="card" style="border-color:#d6b36a;color:#f0d99d">JavaScript perlu aktif. Buka file di Chrome atau Safari, bukan di preview file.</div></noscript><header class="top"><div class="brand">PSG · POTENSI INCOME<small>Prototype kalkulator case</small></div><button class="clear" id="clearAll" type="button" aria-label="Clear, mulai hitungan baru">C</button></header>
 <section class="screen" aria-live="polite" aria-atomic="true"><div class="screen-head"><span class="eyebrow" id="modeLabel">Siap menghitung</span><span class="scope-label" id="scopeLabel">Case baru</span></div><div><div class="number" id="bigNumber">0</div><div class="out-label" id="outLabel">Pilih jenis hasil</div><div class="out-note" id="outNote">Hasil utama tampil di sini</div></div></section>
-<section class="card"><div class="head"><b>1 · Pilih hasil yang mau ditampilkan</b><span class="hint">hasil muncul setelah =</span></div><div class="pills" id="results"><span class="hint">Isi case lalu tekan =. Hasil yang memenuhi syarat akan muncul di sini.</span></div><div class="note" id="goalHint">Bonus, komisi, dan potensi lain ditampilkan sebagai tombol terpisah setelah perhitungan.</div><div id="notices" class="notice-list" hidden></div><div class="detail" id="detail">Rincian hasil yang dipilih akan muncul di sini.</div></section>
+<section class="card"><div class="head"><b>1 · Apa yang mau dihitung?</b><span class="hint">pilih hasil yang tersedia</span></div><div class="pills" id="results"><span class="hint">Isi case lalu tekan =. Tombol hasil yang memenuhi syarat akan muncul di sini.</span></div><div class="note" id="goalHint">Bonus dan komisi ditampilkan sebagai tombol terpisah. Tombol mengikuti produk, input, dan syarat yang tercapai.</div><div id="notices" class="notice-list" hidden></div><div class="detail" id="detail">Ketuk tombol hasil untuk menampilkan angkanya di layar kalkulator.</div></section>
 <section class="card"><div class="head"><b>2 · Case penjualan</b><span class="hint" id="activeText">Keypad mengisi premi</span></div>
 <div class="grid"><div class="selectbox"><label>Produk</label><select id="product"></select></div><div><div class="hint" style="margin:0 2px 4px">Cara bayar</div><div class="seg"><button id="annual" type="button">Tahunan</button><button class="on" id="monthly" type="button">Bulanan</button></div></div></div>
 <div class="grid" style="margin-top:7px"><button class="field active" data-field="premium"><small>Premi / cara bayar</small><strong id="premiumText">Ketuk, lalu angka</strong></button><button class="field" data-field="count"><small>Jumlah case</small><strong id="countText">1 case</strong></button><div class="selectbox" id="mppBox"><label id="mppLabel">Lama bayar / MPP</label><select id="mpp"></select></div><div class="selectbox" id="coverageBox"><label id="coverageLabel">Masa perlindungan</label><select id="coverage"></select></div></div>
@@ -358,10 +358,8 @@ function allEntries(includeDraft){var a=s.ledger.filter(function(x){return Numbe
 function setMessage(t,good){$('context').textContent=t;$('context').className=good?'note status':'note';}
 function markDirty(){s.result=null;$('results').innerHTML='<span class="hint">Input berubah · tekan =</span>';if($('notices')){$('notices').hidden=true;$('notices').innerHTML='';}$('bigNumber').textContent='0';$('outLabel').textContent='Siap dihitung';$('outNote').textContent='Tekan = untuk memperbarui hasil';$('detail').textContent='Hasil mengikuti input terbaru.';}
 function syncGoal(){
- document.querySelectorAll('[data-goal]').forEach(function(b){b.classList.toggle('on',b.dataset.goal===s.goal);});
- var hints={fyape:'FYAPE mengikuti faktor produk dan case yang tersimpan.',commission:'Komisi Tahun 1 mengikuti rate produk dan cara bayar.',total:'Total potensi menjumlahkan hak komisi dan bonus yang tercapai.'};
- $('goalHint').textContent=hints[s.goal]||hints.fyape;
- $('modeLabel').textContent=({fyape:'FYAPE',commission:'Komisi Tahun 1',total:'Total Potensi'}[s.goal]||'FYAPE');
+ goalHint.textContent='Bonus dan komisi ditampilkan sebagai tombol terpisah. Tombol mengikuti produk, input, dan syarat yang tercapai.';
+ modeLabel.textContent='Pilih hasil';
 }
 function syncMonthYear(){
  var years=[];for(var y=2024;y<=2035;y++)years.push({value:y,label:String(y)});optionList($('yearSel'),years);$('yearSel').value=String(s.year);
@@ -418,10 +416,10 @@ function getMetrics(r){
  return [
   {key:'fyape',label:'FYAPE Aktual',value:r.actualFY,note:'Total FYAPE register tahun '+s.year,detail:'Termasuk case di memori dan case aktif yang belum disimpan.'},
   {key:'y1',label:'Komisi Tahun 1',value:y1,note:'Hak komisi Tahun 1 untuk case dalam register.',detail:'Rate per produk dan cara bayar diterapkan oleh mesin hitung PSG.'},
-  {key:'bm',label:'Bonus Produksi Bulanan',value:bm,note:'Akumulasi bonus bulanan dari bulan terisi.',detail:'Tier dievaluasi satu per satu per bulan kalender.'},
-  {key:'bq',label:'Bonus Produksi Kuartal',value:bq,note:'Akumulasi bonus kuartal yang memenuhi tier.',detail:'Tier dinilai dari FYAPE seluruh case dalam tiap kuartal.'},
-  {key:'ba',label:'Bonus Produksi Tahunan',value:ba,note:'Bonus tahunan dari total produksi kalender '+s.year+'.',detail:'Bulan tanpa case dihitung nol dalam simulasi register.'},
-  {key:'y2',label:'Komisi Tahun 2',value:y2,note:'Hak komisi Tahun 2; pencairan mengikuti waktu premi.',detail:'Ditampilkan sebagai hak potensial sesuai mesin hitung PSG.'},
+  {key:'bm',label:'Bonus Bulanan',value:bm,note:'Akumulasi bonus bulanan dari bulan terisi.',detail:'Tier dievaluasi satu per satu per bulan kalender.'},
+  {key:'bq',label:'Bonus Kuartalan',value:bq,note:'Akumulasi bonus kuartal yang memenuhi tier.',detail:'Tier dinilai dari FYAPE seluruh case dalam tiap kuartal.'},
+  {key:'ba',label:'Bonus Tahunan',value:ba,note:'Bonus tahunan dari total produksi kalender '+s.year+'.',detail:'Bulan tanpa case dihitung nol dalam simulasi register.'},
+  {key:'y2',label:'Komisi Y2',value:y2,note:'Hak komisi Tahun 2; pencairan mengikuti waktu premi.',detail:'Ditampilkan sebagai hak potensial sesuai mesin hitung PSG.'},
   {key:'extra',label:'Extra Komisi',value:extra,note:'Extra komisi yang memenuhi syarat kuartal.',detail:'Mengikuti ketentuan dan ambang pada mesin hitung PSG.'},
   {key:'persist',label:'Bonus Persistensi',value:persist,note:'Hak persistensi potensial dari komisi Tahun 2.',detail:'Pencairan dan validasi aktual tetap mengikuti ketentuan resmi.'},
   {key:'total',label:'Total Potensi',value:total,note:'Komisi Y1 + Y2 + bonus produksi + extra + persistensi.',detail:'Komponen dapat memiliki waktu pencairan yang berbeda.'},
