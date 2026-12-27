@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><title>Prototype · Kalkulator Potensi Income</title>
+<style>
+:root{--bg:#111827;--panel:#1b2433;--panel2:#222e40;--line:#35445a;--gold:#d6b36a;--gold2:#f0d99d;--text:#f7f5ef;--muted:#aab4c3;--green:#73d2a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(700px 350px at 50% -150px,#39465c,transparent 70%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}.app{width:min(100%,520px);margin:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 13px}.brand{font-size:11px;letter-spacing:.14em;font-weight:850;color:var(--gold2)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.03em;margin-top:2px}.clear{border:1px solid #786338;background:#302a1e;color:var(--gold2);font-weight:850;border-radius:11px;padding:8px 15px}
+.screen{background:linear-gradient(145deg,#263247,#171f2c);border:1px solid #46566d;border-radius:21px;min-height:180px;padding:17px;box-shadow:0 18px 45px #0005;display:flex;flex-direction:column;justify-content:space-between}.screen-head{display:flex;justify-content:space-between;gap:8px}.eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold2);font-weight:850}.scope-label{font-size:11px;color:var(--muted);text-align:right}.number{font-size:clamp(38px,10vw,54px);font-weight:760;line-height:1.05;letter-spacing:-.05em;text-align:right;margin:16px 0 7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.out-label{text-align:right;font-weight:760}.out-note{text-align:right;color:var(--muted);font-size:11px;margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:11px}.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.head b{font-size:11px;text-transform:uppercase;letter-spacing:.07em}.hint{font-size:10px;color:var(--muted)}.pills{display:flex;gap:7px;overflow:auto;padding:1px 0 3px;scrollbar-width:thin}.pill{border:1px solid #46556b;background:#202b3b;color:#d5dce6;border-radius:99px;padding:8px 11px;font-size:11px;font-weight:760;white-space:nowrap}.pill.on{background:var(--gold);color:#1b2430;border-color:var(--gold)}.pill.result.on{background:#244134;color:#bbf2d1;border-color:var(--green)}[hidden]{display:none!important}
+.note{font-size:10px;color:var(--muted);margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.selectbox{position:relative}.selectbox label{position:absolute;left:10px;top:5px;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.selectbox select{-webkit-appearance:menulist;appearance:auto;width:100%;background:var(--panel2);border:1px solid #46556b;border-radius:11px;padding:14px 9px 6px;min-height:50px;font-size:16px;font-weight:700;touch-action:manipulation}.selectbox:after{display:none}.seg{display:flex;gap:5px}.seg button{flex:1;background:var(--panel2);border:1px solid #46556b;border-radius:9px;color:var(--muted);font-size:10px;font-weight:800;padding:7px 3px}.seg button.on{background:var(--gold);color:#18202b;border-color:var(--gold)}.field{width:100%;text-align:left;background:var(--panel2);border:1px solid #46556b;border-radius:11px;min-height:50px;padding:7px 10px}.field.active{outline:2px solid var(--gold);border-color:var(--gold)}.field small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.07em}.field strong{font-size:12px}.field.wide{grid-column:1/-1}
+.case{background:#17212f;border:1px solid #35445a;border-radius:12px;padding:9px;margin-top:8px}.case-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:850;margin-bottom:7px}.remove{border:0;background:transparent;color:#f49b9b;font-size:18px}.add{width:100%;margin-top:8px;border:1px dashed #827044;border-radius:10px;background:#2a291f;color:var(--gold2);padding:9px;font-size:10px;font-weight:800}
+.monthrail{display:flex;gap:6px;overflow:auto;padding:2px 0 6px;scrollbar-width:thin}.month-pill{flex:0 0 98px;text-align:left;border:1px solid #46556b;background:#202b3b;color:#e6e9ee;border-radius:10px;padding:8px;font-size:10px}.month-pill b,.month-pill small{display:block}.month-pill small{color:#aab4c3;font-size:8px;margin-top:3px}.month-pill.on{border-color:#d6b36a;background:#332e22}.memory-actions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px;margin-top:8px}.memory-actions button{min-height:43px;border-radius:10px;font-weight:850;border:1px solid #46556b;background:#222e40}.memory-actions .mplus{background:#d6b36a;border-color:#d6b36a;color:#1b2430}.memory-actions .mclear{font-size:10px;color:#aab4c3}.keypad-card{position:sticky;bottom:calc(5px + env(safe-area-inset-bottom));z-index:20;background:rgba(27,36,51,.97);backdrop-filter:blur(14px);box-shadow:0 12px 28px #0007;padding-bottom:calc(13px + env(safe-area-inset-bottom))}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.key{border:1px solid #415067;background:#253146;border-radius:12px;min-height:48px;font-weight:800;font-size:20px;box-shadow:0 3px 0 #101722}.key:active{transform:translateY(2px);box-shadow:none}.key.utility{font-size:13px;color:var(--gold2);background:#302b20;border-color:#685a39}.key.equal{grid-column:span 3;background:var(--gold);border-color:var(--gold);color:#17202c;font-size:15px;min-height:45px}
+.notice-list{display:grid;gap:6px;margin-top:9px}.notice-item{border:1px solid #5c4a2a;background:#292519;color:#f0d99d;border-radius:10px;padding:9px;font-size:11px;line-height:1.45}.notice-item b{color:#f7e4b0}.notice-item .gap{font-weight:850;color:#fff2c8}.detail{border-top:1px solid #35445a;margin-top:8px;padding-top:8px;color:var(--muted);font-size:10px;min-height:16px}.detail b{color:var(--text)}.status{color:var(--green);font-weight:800}.footer{text-align:center;color:#8591a2;font-size:9px;padding:13px}
+@media(min-width:600px){body{padding-top:22px}.key{min-height:54px}}
+</style>
+</head>
+<body><main class="app">
+<noscript><div class="card" style="border-color:#d6b36a;color:#f0d99d">JavaScript perlu aktif. Buka file di Chrome atau Safari, bukan di preview file.</div></noscript><header class="top"><div class="brand">PSG · POTENSI INCOME<small>Prototype kalkulator case</small></div><button class="clear" id="clearAll" type="button" aria-label="Clear, mulai hitungan baru">C</button></header>
+<section class="screen" aria-live="polite" aria-atomic="true"><div class="screen-head"><span class="eyebrow" id="modeLabel">Siap menghitung</span><span class="scope-label" id="scopeLabel">Case baru</span></div><div><div class="number" id="bigNumber">0</div><div class="out-label" id="outLabel">Pilih jenis hasil</div><div class="out-note" id="outNote">Hasil utama tampil di sini</div></div></section>
+<section class="card"><div class="head"><b>1 · Apa yang mau dihitung?</b><span class="hint">pilih fokus</span></div><div class="pills"><button class="pill on" data-goal="fyape">FYAPE</button><button class="pill" data-goal="commission">Komisi Tahun 1</button><button class="pill" data-goal="total">Total potensi</button></div><div class="note" id="goalHint">FYAPE dan komisi Tahun 1 tersedia di sini. Setelah tekan =, pilih hasil lain yang memenuhi syarat.</div></section>
+<section class="card"><div class="head"><b>2 · Case penjualan</b><span class="hint" id="activeText">Keypad mengisi premi</span></div>
+<div class="grid"><div class="selectbox"><label>Produk</label><select id="product"></select></div><div><div class="hint" style="margin:0 2px 4px">Cara bayar</div><div class="seg"><button id="annual" type="button">Tahunan</button><button class="on" id="monthly" type="button">Bulanan</button></div></div></div>
+<div class="grid" style="margin-top:7px"><button class="field active" data-field="premium"><small>Premi / cara bayar</small><strong id="premiumText">Ketuk, lalu angka</strong></button><button class="field" data-field="count"><small>Jumlah case</small><strong id="countText">1 case</strong></button><div class="selectbox" id="mppBox"><label id="mppLabel">Lama bayar / MPP</label><select id="mpp"></select></div><div class="selectbox" id="coverageBox"><label id="coverageLabel">Masa perlindungan</label><select id="coverage"></select></div></div>
+<div class="grid" style="margin-top:8px"><div class="selectbox"><label>Bulan aktif</label><select id="monthSel" aria-label="Bulan aktif"></select></div><div class="selectbox"><label>Tahun</label><select id="yearSel" aria-label="Tahun"></select></div></div><div class="card" style="padding:10px;margin:9px 0 0;background:#17212f"><div class="head"><b>Register bulanan</b><span class="hint">M+ tambah · M− kurangi</span></div><div class="pills" id="monthRail"></div><div class="memory-actions"><button id="memMinus" type="button">M−</button><button id="memClear" class="mclear" type="button">MC · Kosongkan</button><button id="memPlus" class="mplus" type="button">M+ · Simpan case</button></div><div class="note" id="memoryHint">Pilih bulan, masukkan case, tekan M+.</div></div><div class="note" id="context">Premi dimasukkan sesuai cara bayar; case ini dihitung dengan faktor FYAPE produk.</div></section>
+<section class="card"><div class="head"><b>3 · Pilih satu hasil</b><span class="hint">bonus dan komisi terpisah; yang lolos syarat saja tampil</span></div><div class="pills" id="results"><span class="hint">Tekan = untuk menghitung</span></div><div id="notices" class="notice-list" hidden></div><div class="detail" id="detail">Rincian pilihan akan muncul di sini.</div></section>
+<section class="card keypad-card"><div class="head"><b>Keypad</b><span class="hint" id="keyHint">Mengisi premi</span></div><div class="keypad">
+<button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key utility" data-key="clear">C</button><button class="key" data-key="0">0</button><button class="key utility" data-key="back">⌫</button><button class="key equal" id="equals">= HITUNG</button></div></section>
+<p class="footer">Prototype untuk coaching · simulasi berdasarkan input dan ketentuan yang berlaku.</p></main>
+<script>
+const UNIVERSAL={
+  monthly:[[100e6,.06],[60e6,.05],[40e6,.04],[20e6,.03],[10e6,.02]],
+  quarter:[[300e6,.06],[180e6,.05],[120e6,.04],[60e6,.03],[30e6,.02]],
+  annual:[[1200e6,.03],[720e6,.02],[480e6,.015],[240e6,.01],[120e6,.005]]
+};
+const REWARDS=[
+ {name:"Senator Centurion",fy:288e6,tickets:0,dest:"Award Dinner + Sertifikat",agency:{cash:880000,headline:"Senator Club",detail:"1 tiket undangan Gala Dinner + menginap 1 malam di hotel",source:"Kontes Agency PSG"}},
+ {name:"Single Maestro Centurion",fy:598e6,tickets:1,dest:"Trieste, Italia + bonus Ljubljana, Slovenia (total 4 malam)",agency:{cash:3000000,headline:"Centurion Club · Maestro",detail:"Award Night Gala Dinner + Hotel · Free Trip Trieste & Ljubljana",minimum:"Minimum 12 polis",source:"Kontes Agency PSG"}},
+ {name:"Single Premier Centurion",fy:898e6,tickets:1,dest:"Trip Maestro + 3 malam di Zagreb, Croatia (total 7 malam)",agency:{cash:5000000,headline:"Centurion Club · Premier",detail:"Award Night Gala Dinner + Hotel · Free Trip Trieste, Ljubljana & Zagreb",minimum:"Minimum 18 polis",source:"Kontes Agency PSG"}},
+ {name:"Double Maestro Centurion",fy:1168e6,tickets:2,dest:"Trieste, Italia + bonus Ljubljana, Slovenia (total 4 malam)",agency:{cash:5000000,headline:"Centurion Club · Premier",detail:"Reward Agency PSG mengikuti Single Premier Centurion · Award Night Gala Dinner + Hotel · Free Trip Trieste, Ljubljana & Zagreb",minimum:"Minimum 18 polis",source:"Kontes Agency PSG"}},
+ {name:"Double Premier Centurion",fy:1768e6,tickets:2,dest:"Trip Premier + Zagreb, Croatia (total 7 malam)",agency:{cash:5000000,headline:"Centurion Club · Premier",detail:"Reward Agency PSG mengikuti Single Premier Centurion · Award Night Gala Dinner + Hotel · Free Trip Trieste, Ljubljana & Zagreb",minimum:"Minimum 18 polis",source:"Kontes Agency PSG"}}
+];
+const PRODUCTS={
+ cprime:{
+  name:"Cemerlang Prime",mpp:[3,5,10],coverage:[15,20,25],
+  note:"MPP 3 tidak tersedia untuk Masa Asuransi 15 tahun. Komisi ditentukan oleh MPP dan Masa Asuransi.",
+  fy:m=>Number(m)===3?.5:1,
+  rate:(m,f,y,c)=>{const annual=f==="annual";const T={15:{5:annual?[.175,.10]:[.15,.10],10:annual?[.23,.15]:[.20,.15]},20:{3:annual?[.125,.10]:[.10,.10],5:annual?[.225,.10]:[.20,.10],10:annual?[.33,.15]:[.30,.15]},25:{3:annual?[.125,.10]:[.10,.10],5:annual?[.225,.10]:[.20,.10],10:annual?[.33,.15]:[.30,.15]}};const x=T[c]?.[m];return x?(y===1?x[0]:y===2?x[1]:0):null;}
+ },
+ cristal:{
+  name:"CRISTAL Prime",mpp:[3,5,10],coverage:[15,20,25],coverageLabel:"Masa Pertanggungan",
+  note:"Komisi dasar PPP 3/5/10; pembayaran tahunan mendapat tambahan sesuai memo.",
+  fy:m=>Number(m)===3?.5:1,
+  rate:(m,f,y)=>{const a=f==="annual";const b={3:[.10,.10],5:[.15,.10],10:[.20,.15]}[m];if(!b)return null;let r=y===1?b[0]:y===2?b[1]:0;if(y===1&&a)r+=m===10?.03:.025;return r;}
+ },
+ genpro:{
+  name:"GEN Proteksi Utama (GEN Pro)",mpp:[5,10,15,20,"Sepanjang Masa Pertanggungan"],coverage:[20,70,75,80,85,90],coverageLabel:"Masa Pertanggungan",
+  note:"Masa Pembayaran Premi: 5, 10, 15, 20 tahun atau Sepanjang Masa Pertanggungan. MPP 5/10/15/20 mendapat Bonus Konsistensi 5% atas Premi Asuransi Dasar di Tahun 1 dan Tahun 2, tanpa syarat dan tanpa beda cara bayar. Sepanjang Masa Pertanggungan tidak mendapat Bonus Konsistensi.",
+  fy:()=>1,
+  rate:(m,f,y)=>{const key=String(m);const b=key==="Sepanjang Masa Pertanggungan"?[.17,.12,.10]:({5:[.15,.05],10:[.20,.10],15:[.25,.20],20:[.25,.20]}[Number(m)]);return b?(y===1?b[0]:y===2?b[1]:y>=3&&key==="Sepanjang Masa Pertanggungan"?b[2]:0):null;},
+  /* Bonus Konsistensi — memo GEN Pro Lampiran 3. Persentase atas Premi Asuransi
+     Dasar, tanpa syarat, sama untuk tahunan maupun bulanan. Tidak diperhitungkan
+     pada Overriding, BD Generasi, Bonus Produksi, dan Bonus Persistensi. */
+  konsistensi:(m,f,y)=>{if(String(m)==="Sepanjang Masa Pertanggungan")return 0;const ada={5:1,10:1,15:1,20:1}[Number(m)];if(!ada)return 0;return (y===1||y===2)?.05:0;}
+ },
+ genaman:{
+  name:"GEN Aman (GSPA)",mpp:[5,10,15],coverage:null,
+  note:"MPP mengikuti memo terbaru: 5 / 10 / 15 tahun.",
+  fy:()=>1,
+  rate:(m,f,y)=>{const a=f==="annual";const b={5:{y1:a?.15:.10,y2:a?.13:.10},10:{y1:a?.25:.20,y2:a?.205:.175},15:{y1:a?.30:.25,y2:a?.30:.25}}[m];return b?(y===1?b.y1:y===2?b.y2:0):null;}
+ },
+ litefuture:{
+  name:"BeSMART Lite Future",mpp:[3,5,10,15,20],coverage:[55,60,65,70,75],
+  note:"Plan 7; masa pertanggungan 55/60/65/70/75. Collected Premium/FYAPE factor 50% untuk MPP 3, 100% untuk MPP 5+.",
+  fy:m=>Number(m)===3?.5:1,
+  rate:(m,f,y)=>{const b={3:[.05,.05],5:[.10,.10],10:[.15,.15],15:[.20,.20],20:[.25,.25]}[m];return b?(y===1?b[0]:y===2?b[1]:0):null;}
+ },
+ lite100:{
+  name:"BeSMART Lite 100",mpp:[3,5,10,15,20],coverage:[100],
+  note:"Kompensasi baru untuk masa pertanggungan 80/100, issued mulai 1 Agustus 2026.",
+  fy:m=>Number(m)===3?.5:1,
+  rate:(m,f,y)=>{const a=f==="annual";const y1={3:a?.11:.08,5:a?.20:.17,10:a?.25:.22,15:a?.30:.27,20:a?.30:.27}[m];const y2={3:.10,5:.10,10:.20,15:.25,20:.25}[m];return y===1?y1:y===2?y2:0;}
+ },
+ ghps:{name:"GEN Aman (GSPA) – Rider GHPS",mpp:[],coverage:null,note:"Rider kesehatan. MPP tidak ditampilkan; rate rider mengikuti memo.",fy:()=>1,rate:(m,f,y)=>y===1?(f==="annual"?.18:.15):y===2?(f==="annual"?.15:.12):0},
+ ghpGen:{name:"GEN Proteksi Utama – Rider GHP",mpp:[],coverage:null,note:"Rider kesehatan. MPP tidak ditampilkan; rate rider mengikuti memo.",fy:()=>1,rate:(m,f,y)=>y===1?(f==="annual"?.18:.15):y===2?(f==="annual"?.15:.12):0},
+ ghpLite:{name:"BeSMART Lite 100 – Rider GHP",mpp:[],coverage:null,note:"Rider kesehatan. MPP tidak ditampilkan; rate rider mengikuti memo.",fy:()=>1,rate:(m,f,y)=>y===1?(f==="annual"?.18:.15):y===2?(f==="annual"?.15:.12):0},
+ raya:{
+  name:"RAYA Pro Maxima",mpp:[5],coverage:[15,20],coverageLabel:"Masa Asuransi",
+  note:"PPP 5 tahun saja (satu-satunya yang tersedia di memo 033/GNR-PD/09/2026). Collected Contribution Factor 50%. Rate komisi sama untuk cara bayar tahunan maupun non-tahunan (tidak dibedakan di memo).",
+  fy:()=>.5,
+  rate:(m,f,y,c)=>{const T={15:[.0725,.05],20:[.09,.05]};const x=T[c];return x?(y===1?x[0]:y===2?x[1]:0):null;}
+ },
+ rayaAdb:{name:"RAYA Pro Maxima – Rider ADB Syariah",mpp:[],coverage:null,note:"Rider Accidental Death Benefit Syariah. Collected Contribution Factor 50%. Memo 033/GNR-PD/09/2026.",fy:()=>.5,rate:(m,f,y)=>y===1?(f==="annual"?.22:.17):y===2?(f==="annual"?.17:.12):0}
+};
+function money(n){return "Rp"+Math.round(n||0).toLocaleString("id-ID")}
+function short(n){if(!n)return "Rp0";if(Math.abs(n)>=1e9)return "Rp"+(n/1e9).toFixed(2).replace(".",",")+" M";return "Rp"+Math.round(n/1e6).toLocaleString("id-ID")+" jt"}
+function parseMoney(v){return Number(String(v??"").replace(/\D/g,""))||0}
+function fmtMoneyInput(v){const n=parseMoney(v);return n?new Intl.NumberFormat("id-ID").format(n):""}
+function addMonths(d,n){const x=new Date(d);x.setDate(1);x.setMonth(x.getMonth()+n);return x}
+function monthKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}
+function monthName(d){return d.toLocaleDateString("id-ID",{month:"short",year:"numeric"})}
+function quarter(d){return Math.floor(d.getMonth()/3)+1}
+function quarterEnd(y,q){return new Date(y,q*3,0)}
+function monthsInRange(start,end){const out=[];let d=new Date(start.getFullYear(),start.getMonth(),1);const e=new Date(end.getFullYear(),end.getMonth(),1);while(d<=e){out.push(new Date(d));d=addMonths(d,1)}return out}
+function tier(table,x){for(const [min,rate] of table){if(x>=min)return rate}return 0}
+function rewardStatus(v){let reached=null,next=REWARDS[0];for(const r of REWARDS){if(v>=r.fy){reached=r;next=null}else{next=r;break}}return {reached,next,gap:next?Math.max(0,next.fy-v):0}}
+function getProduct(key){return PRODUCTS[key]}
+function konsistensiRate(product,m,f,y){const p=getProduct(product);return (p&&typeof p.konsistensi==="function")?(p.konsistensi(m,f,y)||0):0}
+function defaultLine(){return {product:"lite100",coverage:100,mpp:20,pay:"annual",targetFY:0,fyapeCase:0,monthlyFY:{}}}
+function validOptions(product){
+ const p=getProduct(product); return {mpp:[...(p.mpp||[])],coverage:[...(p.coverage||[])]};
+}
+function normalizeLine(l){
+ const p=getProduct(l.product); if(!p)return defaultLine();
+ if(p.mpp?.length && !p.mpp.map(String).includes(String(l.mpp))) l.mpp=p.mpp[0];
+ if(p.coverage?.length && !p.coverage.map(String).includes(String(l.coverage))) l.coverage=p.coverage[0];
+ if(!p.mpp?.length)l.mpp="";
+ if(!p.coverage?.length)l.coverage="";
+ if(!l.monthlyFY||typeof l.monthlyFY!=="object")l.monthlyFY={};
+ return l;
+}
+function ensureMonthlyPlan(l,months){
+ normalizeLine(l);
+ const keys=months.map(monthKey);
+ const existing=l.monthlyFY||{};
+ const target=Number(l.targetFY)||0;
+ const n=months.length||1;
+ const same=keys.length===Object.keys(existing).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(existing,k));
+ const jumlahLama=Object.values(existing).reduce((a,b)=>a+(Number(b)||0),0);
+
+ // Rencana yang sudah berisi angka tapi belum pernah ditandai otomatis berarti
+ // diisi dari luar (mis. data tersimpan) — perlakukan sebagai manual.
+ if(l.monthlyManual===undefined) l.monthlyManual = jumlahLama>0;
+
+ // Selama agen belum mengetik sendiri, rencana bulanan SELALU mengikuti target
+ // produk ini — dibagi rata dan ikut berubah setiap targetnya diubah.
+ if(!l.monthlyManual){
+   if(!same || Math.abs(jumlahLama-target)>0.5){
+     const base=target/n, next={};
+     keys.forEach((k,idx)=>next[k]= idx===n-1 ? target-base*(n-1) : base);
+     l.monthlyFY=next; l.monthlyManual=false;
+   }
+   return l.monthlyFY;
+ }
+ // Sudah diketik manual: angka yang ada dipertahankan, bulan baru diisi 0.
+ if(!same){
+   const next={};
+   keys.forEach(k=>{ next[k]=Object.prototype.hasOwnProperty.call(existing,k)?(Number(existing[k])||0):0; });
+   l.monthlyFY=next;
+ }
+ return l.monthlyFY;
+}
+function bagiRataUlang(l,months){ l.monthlyFY={}; l.monthlyManual=false; return ensureMonthlyPlan(l,months); }
+
+function monthlyPlanSum(l,months){ensureMonthlyPlan(l,months);return months.reduce((s,d)=>s+(Number(l.monthlyFY[monthKey(d)])||0),0)}
+function lineDerived(l){
+ const p=getProduct(l.product), factor=p.fy(l.mpp), rate1=p.rate(l.mpp,l.pay,1,l.coverage), rate2=p.rate(l.mpp,l.pay,2,l.coverage);
+ const kons1=konsistensiRate(l.product,l.mpp,l.pay,1), kons2=konsistensiRate(l.product,l.mpp,l.pay,2);
+ const caseFY=Number(l.fyapeCase)||0;
+ const premiumAnnual=caseFY/factor;
+ const premiumPerPeriod=l.pay==="annual"?premiumAnnual:premiumAnnual/12;
+ const cases=l.fyapeCase>0&&l.targetFY>0?Math.ceil(l.targetFY/l.fyapeCase):0;
+ return {factor,rate1,rate2,kons1,kons2,caseFY,premiumAnnual,premiumPerPeriod,cases};
+}
+function calcBonus(monthlyFY,monthlyBasis,dates){
+ const monthly=monthlyFY.map((fy,i)=>({month:i,fy,rate:tier(UNIVERSAL.monthly,fy),amount:tier(UNIVERSAL.monthly,fy)*monthlyBasis[i]}));
+ // Quarterly and Annual validate the agent's TOTAL personal FYAPE across all
+ // product lines. calculate() aggregates all lines into monthlyFY/monthlyBasis first.
+ const qs={};
+ monthlyFY.forEach((fy,i)=>{
+   const d=dates?.[i] || new Date(2000,i,1);
+   const key=`${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`;
+   (qs[key]??={fy:0,basis:0,months:[]});
+   qs[key].fy+=fy;
+   qs[key].basis+=monthlyBasis[i];
+   qs[key].months.push(i);
+ });
+ const quarterBonus={};
+ Object.entries(qs).forEach(([q,v])=>{
+   const r=tier(UNIVERSAL.quarter,v.fy);
+   const month=v.months.find(i=>dates?.[i]?.getMonth()%3===2) ?? v.months[v.months.length-1];
+   quarterBonus[q]={fy:v.fy,basis:v.basis,rate:r,eligible:r>0,amount:r>0?r*v.basis:0,month,calendarQuarter:q};
+ });
+ // Bonus Tahunan divalidasi PER TAHUN KALENDER (Jan-Des), bukan atas seluruh
+ // rentang periode. Periode 2 tahun menghasilkan dua perhitungan terpisah.
+ const ys={};
+ monthlyFY.forEach((fy,i)=>{
+   const d=dates?.[i] || new Date(2000,i,1);
+   const y=d.getFullYear();
+   (ys[y]??={fy:0,basis:0,months:[]});
+   ys[y].fy+=fy; ys[y].basis+=monthlyBasis[i]; ys[y].months.push(i);
+ });
+ const annualByYear={};
+ Object.entries(ys).forEach(([y,v])=>{
+   const r=tier(UNIVERSAL.annual,v.fy);
+   // Cair di bulan Desember tahun itu. Kalau Desember tidak masuk periode,
+   // haknya tetap terbentuk tapi belum jatuh tempo.
+   const decIdx=v.months.find(i=>(dates?.[i]?.getMonth())===11);
+   annualByYear[y]={year:Number(y),fy:v.fy,basis:v.basis,rate:r,eligible:r>0,
+     amount:r>0?r*v.basis:0,month:decIdx==null?null:decIdx,pending:decIdx==null};
+ });
+ const annualFY=monthlyFY.reduce((a,b)=>a+b,0);
+ const annualBasis=monthlyBasis.reduce((a,b)=>a+b,0);
+ const ar=tier(UNIVERSAL.annual,annualFY);
+ return {monthly,quarterBonus,annualByYear,
+   annual:{fy:annualFY,basis:annualBasis,rate:ar,eligible:ar>0,amount:ar>0?ar*annualBasis:0}};
+}
+function calculate(input){
+ const start=new Date(input.start+"T00:00:00"),end=new Date(input.end+"T23:59:59");const months=monthsInRange(start,end);
+ const lines=input.lines.map(x=>normalizeLine({...x,monthlyFY:{...(x.monthlyFY||{})}}));
+ const totalTarget=Number(input.targetFY)||0;
+ const lineTarget=lines.reduce((s,l)=>s+(Number(l.targetFY)||0),0);
+ const valid= input.mode==="single" ? (lines.length===1&&Math.abs((lines[0].targetFY||0)-totalTarget)<1) : Math.abs(lineTarget-totalTarget)<1;
+ const warnings=[];
+ if(input.mode==="multi"&&!valid)warnings.push(`Total target produk ${money(lineTarget)} belum sama dengan target periode ${money(totalTarget)}.`);
+ if(input.mode==="single"&&lines[0]&&(lines[0].targetFY||0)!==totalTarget)warnings.push("Target produk disinkronkan dengan Target Omset Periode.");
+ lines.forEach(l=>ensureMonthlyPlan(l,months));
+ const lineActuals=lines.map(l=>monthlyPlanSum(l,months));
+ const monthly=[];
+ let totalY1=0,totalY2=0,totalBonus=0,totalExtra=0;
+ months.forEach((m,mi)=>{
+   let fy=0,basis=0,comm1=0,comm2=0,kons1=0,kons2=0;
+   lines.forEach((l,li)=>{
+     const ld=lineDerived(l);const actualFY=Number(l.monthlyFY[monthKey(m)])||0;fy+=actualFY;
+     // Basis komisi = Premi Tahun Pertama. Untuk cara bayar bulanan, premi tahun
+     // pertama tetap 12 cicilan = premi disetahunkan; yang berbeda hanya RATE-nya
+     // (rate "selain tahunan"). Membagi 12 di sini akan menghilangkan 11 cicilan.
+     const b=actualFY/(ld.factor||1);basis+=b;comm1+=b*(ld.rate1||0);comm2+=b*(ld.rate2||0);
+     kons1+=b*(ld.kons1||0);kons2+=b*(ld.kons2||0);
+   });
+   monthly.push({date:m,fy,basis,comm1,comm2,kons1,kons2});
+ });
+ const fyArr=monthly.map(x=>x.fy), basisArr=monthly.map(x=>x.basis);
+ const bonus=calcBonus(fyArr,basisArr,months);
+ monthly.forEach((r,i)=>{r.monthlyBonus=bonus.monthly[i].amount;r.quarterlyBonus=0;r.annualBonus=0;r.extra=0;});
+ Object.values(bonus.quarterBonus).forEach(q=>{
+   const row=monthly[q.month];if(row){row.quarterlyBonus=q.amount;if(q.fy>=50e6)row.extra=.05*q.basis;}
+ });
+ // Bonus Tahunan diletakkan di Desember masing-masing tahun kalender.
+ const annualPending=[];
+ Object.values(bonus.annualByYear).forEach(a=>{
+   if(!a.amount) return;
+   if(a.month!=null && monthly[a.month]) monthly[a.month].annualBonus=a.amount;
+   else annualPending.push(a);
+ });
+ const totalAnnualPending=annualPending.reduce((s,a)=>s+a.amount,0);
+ let totalKons1=0,totalKons2=0;
+ /* Komisi Tahun 2 baru cair setelah premi tahun kedua dibayar, yaitu 12 bulan
+    setelah polis terbit. Bonus Persistensi mengikuti pencairan Tahun 2 itu, dan
+    tidak menghitung Bonus Konsistensi (memo GEN Pro Lampiran 3). */
+ monthly.forEach(m=>{ m.comm2Cair=0; m.kons2Cair=0; m.persistCair=0; });
+ const y2Tunda=[];
+ monthly.forEach((r,i)=>{
+   const hak=r.comm2+r.kons2; if(!hak) return;
+   const bayar=i+12;
+   const persist=.5*r.comm2;
+   if(bayar<monthly.length){
+     monthly[bayar].comm2Cair+=r.comm2;
+     monthly[bayar].kons2Cair+=r.kons2;
+     monthly[bayar].persistCair+=persist;
+   } else {
+     y2Tunda.push({dariBulan:r.date,jatuhTempo:addMonths(r.date,12),comm2:r.comm2,kons2:r.kons2,persist:persist,total:hak+persist});
+   }
+ });
+ let y2Cair=0,persistCair=0;
+ monthly.forEach(r=>{
+   r.total=r.comm1+r.kons1+r.monthlyBonus+r.quarterlyBonus+r.annualBonus+r.extra
+          +r.comm2Cair+r.kons2Cair+r.persistCair;
+   totalY1+=r.comm1+r.kons1+r.monthlyBonus+r.quarterlyBonus+r.annualBonus+r.extra;
+   totalY2+=r.comm2+r.kons2;
+   y2Cair+=r.comm2Cair+r.kons2Cair; persistCair+=r.persistCair;
+   totalBonus+=r.monthlyBonus+r.quarterlyBonus+r.annualBonus;totalExtra+=r.extra;
+   totalKons1+=r.kons1;totalKons2+=r.kons2;
+ });
+ const y2Pending=y2Tunda.reduce((s,x)=>s+x.comm2+x.kons2,0);
+ const persistPending=y2Tunda.reduce((s,x)=>s+x.persist,0);
+ // Bonus Persistensi Y2: asumsi tingkat persistensi >=90%, sesuai memo Cemerlang Prime.
+ // Ini adalah bonus tahun kedua atas komisi Asuransi Dasar + Asuransi Tambahan tahun kedua.
+ const persist=persistCair;                    // yang benar-benar cair di periode ini
+ const persistHak=persistCair+persistPending;  // termasuk yang belum jatuh tempo
+ const actualFY=fyArr.reduce((a,b)=>a+b,0);
+ const reward=rewardStatus(actualFY);
+ const qs={};months.forEach((m,i)=>{const q=Math.floor(m.getMonth()/3)+1;const key=`Q${q} ${m.getFullYear()}`;(qs[key]??={target:0,actual:0});const qTarget=totalTarget/months.length;qs[key].target+=qTarget;qs[key].actual+=fyArr[i];});
+ const quarterCards=Object.entries(qs).map(([label,v])=>({label,fy:v.target,actual:v.actual}));
+ return {start,end,months,lines,totalTarget,actualFY,lineTarget,monthTarget:months.length?totalTarget/months.length:0,valid,warnings,monthly,quarterCards,annualPending,totalAnnualPending,totalY1,totalY2,totalKons1,totalKons2,totalKonsistensi:totalKons1+totalKons2,persist,totalPersistency:persist,persistHak,persistPending,y2Cair,y2Pending,y2Tunda,totalBonus,totalExtra,totalIncome:totalY1+y2Cair+persistCair,totalIncomeHak:totalY1+totalY2+persistHak,totalPending:y2Pending+persistPending+totalAnnualPending,rataPerBulan:months.length?(totalY1+y2Cair+persistCair)/months.length:0,reward,bonus,periodMonths:months.length,lineActuals};
+}
+function runSelfTests(){
+ const errors=[];
+ const assert=(name,cond)=>{if(!cond)errors.push(name)};
+ const demo={
+   start:"2026-01-01", end:"2026-12-31", mode:"single", targetFY:120e6,
+   lines:[{product:"cprime",coverage:20,mpp:10,pay:"annual",targetFY:120e6,fyapeCase:10e6,monthlyFY:{
+     "2026-01":10e6,"2026-02":10e6,"2026-03":10e6,"2026-04":10e6,"2026-05":10e6,"2026-06":10e6,
+     "2026-07":10e6,"2026-08":10e6,"2026-09":10e6,"2026-10":10e6,"2026-11":10e6,"2026-12":10e6
+   }}]
+ };
+ const d=calculate(demo);
+ errors.push(...[
+   ["Y1 monthly bonus exists", d.totalBonus>0],
+   ["Y2 commission exists", d.totalY2>0],
+   ["Persistensi 50% dari komisi Y2 (di luar Bonus Konsistensi)", Math.abs(d.persistHak-(d.totalY2-d.totalKons2)*0.5)<1],
+   ["Total = Y1 + Y2 cair + persistensi cair", Math.abs(d.totalIncome-(d.totalY1+d.y2Cair+d.persist))<1],
+   ["Hak = total cair + yang belum jatuh tempo", Math.abs(d.totalIncomeHak-(d.totalIncome+d.y2Pending+d.persistPending))<1]
+ ].filter(x=>!x[1]).map(x=>x[0]));
+ const multiBonus=calculate({mode:"multi",targetFY:90e6,start:"2026-01-01",end:"2026-12-31",lines:[
+   {product:"cprime",coverage:20,mpp:10,pay:"annual",targetFY:60e6,fyapeCase:60e6,monthlyFY:{"2026-01":20e6,"2026-02":20e6,"2026-03":20e6}},
+   {product:"cristal",coverage:20,mpp:10,pay:"annual",targetFY:30e6,fyapeCase:30e6,monthlyFY:{"2026-01":10e6,"2026-02":10e6,"2026-03":10e6}}
+ ]});
+ assert("Quarterly aggregates all products",multiBonus.bonus.quarterBonus["2026-Q1"].fy===90e6);
+ assert("Annual aggregates all products",multiBonus.bonus.annual.fy===90e6);
+ assert("Annual below first tier gives zero",multiBonus.bonus.annual.rate===0&&multiBonus.bonus.annual.amount===0);
+ assert("Cemerlang MPP3 no coverage15", getProduct("cprime").rate(3,"annual",1,15)===null);
+ assert("CRISTAL MPP 3/5/10", JSON.stringify(getProduct("cristal").mpp)==='[3,5,10]');
+ assert("CRISTAL annual MPP10 Y1 23%", getProduct("cristal").rate(10,"annual",1)===.23);
+ assert("GEN Aman (GSPA) annual Y2 PPP10 20.5%", getProduct("genaman").rate(10,"annual",2)===.205);
+ assert("GEN Aman (GSPA) MPP only 5/10/15", JSON.stringify(getProduct("genaman").mpp)==='[5,10,15]');
+ assert("Rider no MPP", getProduct("ghps").mpp.length===0);
+ assert("Lite100 factor MPP3 50%", getProduct("lite100").fy(3)===.5);
+ assert("Lite100 factor MPP5 100%", getProduct("lite100").fy(5)===1);
+ assert("RAYA Pro Maxima Y1 MA15 = 7,25%", getProduct("raya").rate(5,"annual",1,15)===.0725);
+ assert("RAYA Pro Maxima Y1 MA20 = 9%", getProduct("raya").rate(5,"annual",1,20)===.09);
+ assert("RAYA Pro Maxima Y2 = 5% (semua MA)", getProduct("raya").rate(5,"annual",2,15)===.05 && getProduct("raya").rate(5,"non",2,20)===.05);
+ assert("RAYA Pro Maxima factor 50%", getProduct("raya").fy(5)===.5);
+ assert("RAYA Pro Maxima hanya PPP 5", JSON.stringify(getProduct("raya").mpp)==='[5]');
+ assert("Rider ADB Syariah Y1 tahunan 22%/non 17%", getProduct("rayaAdb").rate(null,"annual",1)===.22 && getProduct("rayaAdb").rate(null,"non",1)===.17);
+ assert("Rider ADB Syariah Y2 tahunan 17%/non 12%", getProduct("rayaAdb").rate(null,"annual",2)===.17 && getProduct("rayaAdb").rate(null,"non",2)===.12);
+ let l=defaultLine();l.targetFY=600e6;l.fyapeCase=120e6;l.product="lite100";let ld=lineDerived(l);assert("case 5",ld.cases===5);
+ let r=calculate({mode:"single",targetFY:600e6,start:"2026-08-01",end:"2026-12-31",lines:[l]});
+ assert("5 months",r.periodMonths===5);assert("Q3 240",r.quarterCards[0].fy===240e6);assert("Q4 360",r.quarterCards[1].fy===360e6);
+ let m=calculate({mode:"multi",targetFY:600e6,start:"2026-08-01",end:"2026-12-31",lines:[{...l,targetFY:300e6},{...l,product:"cristal",targetFY:300e6}]});
+ assert("multi target matches",m.valid===true);
+ assert("multi case 3 each",m.lines.every(x=>lineDerived(x).cases===3));
+ l.monthlyFY={"2026-08":600e6,"2026-09":0,"2026-10":0,"2026-11":0,"2026-12":0};
+ const a=calculate({mode:"single",targetFY:600e6,start:"2026-08-01",end:"2026-12-31",lines:[l]});
+ assert("actual FYAPE 600",a.actualFY===600e6); assert("August actual 600",a.monthly[0].fy===600e6); assert("September actual 0",a.monthly[1].fy===0);
+ assert("reward based on actual",a.reward.reached&&a.reward.reached.name==="Single Maestro Centurion");
+ return errors;
+}
+if(typeof module!=="undefined")module.exports={PRODUCTS,UNIVERSAL,REWARDS,parseMoney,fmtMoneyInput,lineDerived,calculate,runSelfTests};
+
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function fresh(){return {product:'cprime',pay:'monthly',premium:'',count:'1',mpp:'5',coverage:'20'};}
+var s={goal:'fyape',bonus:'monthly',active:'premium',month:1,year:new Date().getFullYear(),draft:fresh(),ledger:[],result:null,selected:null};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function digits(v){return String(v||'').replace(/\D/g,'');}
+function money(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');}
+function typedMoney(v){var n=Number(digits(v))||0;return n?n.toLocaleString('id-ID'):'';}
+function monthName(m){return new Date(s.year,m-1,1).toLocaleDateString('id-ID',{month:'short'});}
+function optionList(el,items){el.innerHTML=items.map(function(x){return '<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>';}).join('');}
+function caseFY(c){var p=PRODUCTS[c.product];if(!p)return 0;var annual=Number(digits(c.premium))*(c.pay==='monthly'?12:1);var factor=Number(p.fy(c.mpp));if(!isFinite(factor)||factor<=0)factor=1;return annual*factor*(Math.max(1,Number(digits(c.count))||1));}
+function annualPremium(c){return Number(digits(c.premium))*(c.pay==='monthly'?12:1)*Math.max(1,Number(digits(c.count))||1);}
+function allEntries(includeDraft){var a=s.ledger.filter(function(x){return Number(x.year)===Number(s.year);}).map(function(x){return x;});if(includeDraft&&Number(digits(s.draft.premium))>0)a.push(Object.assign({},s.draft,{month:s.month,year:s.year,draft:true}));return a;}
+function setMessage(t,good){$('context').textContent=t;$('context').className=good?'note status':'note';}
+function markDirty(){s.result=null;$('results').innerHTML='<span class="hint">Input berubah · tekan =</span>';if($('notices')){$('notices').hidden=true;$('notices').innerHTML='';}$('bigNumber').textContent='0';$('outLabel').textContent='Siap dihitung';$('outNote').textContent='Tekan = untuk memperbarui hasil';$('detail').textContent='Hasil mengikuti input terbaru.';}
+function syncGoal(){
+ document.querySelectorAll('[data-goal]').forEach(function(b){b.classList.toggle('on',b.dataset.goal===s.goal);});
+ var hints={fyape:'FYAPE mengikuti faktor produk dan case yang tersimpan.',commission:'Komisi Tahun 1 mengikuti rate produk dan cara bayar.',total:'Total potensi menjumlahkan hak komisi dan bonus yang tercapai.'};
+ $('goalHint').textContent=hints[s.goal]||hints.fyape;
+ $('modeLabel').textContent=({fyape:'FYAPE',commission:'Komisi Tahun 1',total:'Total Potensi'}[s.goal]||'FYAPE');
+}
+function syncMonthYear(){
+ var years=[];for(var y=2024;y<=2035;y++)years.push({value:y,label:String(y)});optionList($('yearSel'),years);$('yearSel').value=String(s.year);
+ optionList($('monthSel'),Array.from({length:12},function(_,i){return {value:i+1,label:new Date(s.year,i,1).toLocaleDateString('id-ID',{month:'long'})};}));$('monthSel').value=String(s.month);
+ $('scopeLabel').textContent=new Date(s.year,s.month-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+}
+function syncProduct(){
+ var p=PRODUCTS[s.draft.product];$('mppBox').style.display=p.mpp&&p.mpp.length?'':'none';$('coverageBox').style.display=p.coverage&&p.coverage.length?'':'none';
+ $('mppLabel').textContent=p.mppLabel||'Lama bayar / MPP';$('coverageLabel').textContent=p.coverageLabel||'Masa perlindungan';
+ if(s.lastProduct!==s.draft.product){
+  if(p.mpp&&p.mpp.length){optionList($('mpp'),p.mpp.map(function(v){return {value:String(v),label:String(v)==='Sepanjang Masa Pertanggungan'?'Seumur masa perlindungan':v+' tahun'};}));if(!p.mpp.map(String).includes(String(s.draft.mpp)))s.draft.mpp=p.mpp[0];}
+  else $('mpp').innerHTML='';
+  if(p.coverage&&p.coverage.length){optionList($('coverage'),p.coverage.map(function(v){return {value:String(v),label:v+' tahun'};}));if(!p.coverage.map(String).includes(String(s.draft.coverage)))s.draft.coverage=p.coverage[0];}
+  else $('coverage').innerHTML='';
+  s.lastProduct=s.draft.product;
+ }
+ if(p.mpp&&p.mpp.length)$('mpp').value=String(s.draft.mpp);if(p.coverage&&p.coverage.length)$('coverage').value=String(s.draft.coverage);
+}
+function renderInputs(){
+ $('product').value=s.draft.product;syncProduct();
+ $('annual').classList.toggle('on',s.draft.pay==='annual');$('monthly').classList.toggle('on',s.draft.pay==='monthly');
+ $('premiumText').textContent=s.draft.premium?money(Number(digits(s.draft.premium))):'Ketuk, lalu angka';
+ $('countText').textContent=(Number(digits(s.draft.count))||1)+' case';
+ document.querySelectorAll('[data-field]').forEach(function(b){b.classList.toggle('active',b.dataset.field===s.active);});
+ $('activeText').textContent='Keypad mengisi '+(s.active==='count'?'jumlah case':'premi');$('keyHint').textContent='Mengisi '+(s.active==='count'?'jumlah case':'premi');
+}
+function renderMemory(){
+ var rail=$('monthRail'),h='';
+ for(var m=1;m<=12;m++){
+  var rows=s.ledger.filter(function(x){return Number(x.year)===Number(s.year)&&Number(x.month)===m;});
+  var fy=rows.reduce(function(a,x){return a+caseFY(x);},0),count=rows.reduce(function(a,x){return a+(Number(digits(x.count))||1);},0);
+  h+='<button type="button" class="month-pill '+(m===s.month?'on':'')+'" data-month="'+m+'"><b>'+monthName(m)+'</b><small>'+count+' case · '+(fy?money(fy):'—')+'</small></button>';
+ }
+ rail.innerHTML=h;$('memoryHint').textContent='Bulan aktif: '+new Date(s.year,s.month-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})+' · M+ menambahkan case aktif, M− menghapus case terakhir bulan ini.';
+}
+function buildScenario(){
+ var entries=allEntries(true),groups={},total=0;if(!entries.length)return null;
+ entries.forEach(function(c){
+  var p=PRODUCTS[c.product],prem=Number(digits(c.premium))||0;if(!p||!prem)return;
+  var count=Math.max(1,Number(digits(c.count))||1),annual= prem*(c.pay==='monthly'?12:1),factor=Number(p.fy(c.mpp));if(!isFinite(factor)||factor<=0)factor=1;
+  var fyCase=annual*factor,key=[c.product,c.pay,String(c.mpp),String(c.coverage)].join('|'),line=groups[key];
+  if(!line)line=groups[key]={product:c.product,pay:c.pay,mpp:c.mpp,coverage:c.coverage,fyapeCase:fyCase,targetFY:0,monthlyFY:{},monthlyManual:true};
+  var mk=String(s.year)+'-'+String(Number(c.month)||1).padStart(2,'0');line.monthlyFY[mk]=(Number(line.monthlyFY[mk])||0)+fyCase*count;line.targetFY+=fyCase*count;total+=fyCase*count;
+ });
+ if(!total)return null;
+ return calculate({mode:'multi',targetFY:total,start:String(s.year)+'-01-01',end:String(s.year)+'-12-31',lines:Object.keys(groups).map(function(k){return groups[k];})});
+}
+function getMetrics(r){
+ var y1=r.monthly.reduce(function(a,m){return a+m.comm1+m.kons1;},0);
+ var bm=r.bonus.monthly.reduce(function(a,x){return a+x.amount;},0);
+ var bq=Object.keys(r.bonus.quarterBonus).reduce(function(a,k){return a+r.bonus.quarterBonus[k].amount;},0);
+ var ba=Object.keys(r.bonus.annualByYear).reduce(function(a,k){return a+r.bonus.annualByYear[k].amount;},0);
+ var reward=r.reward&&r.reward.reached,extra=r.totalExtra,y2=r.totalY2,persist=r.persistHak,total=y1+y2+bm+bq+ba+extra+persist;
+ return [
+  {key:'fyape',label:'FYAPE Aktual',value:r.actualFY,note:'Total FYAPE register tahun '+s.year,detail:'Termasuk case di memori dan case aktif yang belum disimpan.'},
+  {key:'y1',label:'Komisi Tahun 1',value:y1,note:'Hak komisi Tahun 1 untuk case dalam register.',detail:'Rate per produk dan cara bayar diterapkan oleh mesin hitung PSG.'},
+  {key:'bm',label:'Bonus Produksi Bulanan',value:bm,note:'Akumulasi bonus bulanan dari bulan terisi.',detail:'Tier dievaluasi satu per satu per bulan kalender.'},
+  {key:'bq',label:'Bonus Produksi Kuartal',value:bq,note:'Akumulasi bonus kuartal yang memenuhi tier.',detail:'Tier dinilai dari FYAPE seluruh case dalam tiap kuartal.'},
+  {key:'ba',label:'Bonus Produksi Tahunan',value:ba,note:'Bonus tahunan dari total produksi kalender '+s.year+'.',detail:'Bulan tanpa case dihitung nol dalam simulasi register.'},
+  {key:'y2',label:'Komisi Tahun 2',value:y2,note:'Hak komisi Tahun 2; pencairan mengikuti waktu premi.',detail:'Ditampilkan sebagai hak potensial sesuai mesin hitung PSG.'},
+  {key:'extra',label:'Extra Komisi',value:extra,note:'Extra komisi yang memenuhi syarat kuartal.',detail:'Mengikuti ketentuan dan ambang pada mesin hitung PSG.'},
+  {key:'persist',label:'Bonus Persistensi',value:persist,note:'Hak persistensi potensial dari komisi Tahun 2.',detail:'Pencairan dan validasi aktual tetap mengikuti ketentuan resmi.'},
+  {key:'total',label:'Total Potensi',value:total,note:'Komisi Y1 + Y2 + bonus produksi + extra + persistensi.',detail:'Komponen dapat memiliki waktu pencairan yang berbeda.'},
+  {key:'reward',label:'Reward Tertinggi',value:reward?reward.fy:0,text:reward?reward.name:'',note:'Reward non-tunai tertinggi yang tercapai.',detail:reward?'Ambang FYAPE '+money(reward.fy):''}
+ ];
+}
+function showMetric(m){s.selected=m.key;document.querySelectorAll('[data-result]').forEach(function(b){b.classList.toggle('on',b.dataset.result===m.key);});$('bigNumber').textContent=m.text||money(m.value);$('outLabel').textContent=m.label;$('outNote').textContent=m.note;$('detail').textContent=m.detail;}
+function nextTierGap(tiers,value){var a=tiers.map(function(x){return Number(x[0]);}).sort(function(a,b){return a-b;});for(var i=0;i<a.length;i++)if(value<a[i])return a[i]-value;return null;}
+function noticeHtml(label,condition,current,target){return '<div class="notice-item"><b>'+esc(label)+'</b> · '+esc(condition)+' Saat ini '+money(current)+'.'+(target>0?' Kurang <span class="gap">'+money(target)+'</span> lagi.':'')+'</div>';}
+function renderNotices(r){
+ var items=[];
+ r.bonus.monthly.filter(function(x){return x.fy>0&&x.amount===0;}).forEach(function(x){var gap=nextTierGap(UNIVERSAL.monthly,x.fy);if(gap!==null)items.push(noticeHtml('Bonus bulanan · bulan ke-'+(x.month+1),'FYAPE dihitung per bulan kalender; tier awal Rp10 juta FYAPE.',x.fy,gap));});
+ Object.keys(r.bonus.quarterBonus).forEach(function(k){var q=r.bonus.quarterBonus[k];if(q.fy>0&&!q.eligible){var gap=nextTierGap(UNIVERSAL.quarter,q.fy);if(gap!==null)items.push(noticeHtml('Bonus kuartal · '+k,'FYAPE dijumlah dari seluruh produk dalam kuartal kalender; tier awal Rp30 juta.',q.fy,gap));}});
+ Object.keys(r.bonus.annualByYear).forEach(function(k){var y=r.bonus.annualByYear[k];if(!y.eligible){var gap=nextTierGap(UNIVERSAL.annual,y.fy);if(gap!==null)items.push(noticeHtml('Bonus tahunan · '+k,'FYAPE dijumlah untuk tahun kalender; tier awal Rp120 juta.',y.fy,gap));}});
+ if(r.totalExtra<=0){var qs=Object.values(r.bonus.quarterBonus);var best=qs.reduce(function(a,b){return !a||b.fy>a.fy?b:a;},null);var fy=best?best.fy:0;var gap=Math.max(0,50000000-fy);items.push(noticeHtml('Extra komisi','Syaratnya FYAPE minimal Rp50 juta dalam satu kuartal; nilai extra mengikuti 5% basis komisi kuartal.',fy,gap));}
+ if(r.totalY2<=0)items.push(noticeHtml('Komisi Tahun 2','Belum ada komisi Y2 dari kombinasi produk, cara bayar, MPP, dan perlindungan saat ini.',0,0));
+ if(r.persistHak<=0)items.push(noticeHtml('Bonus persistensi','Hak persistensi dihitung sebesar 50% dari komisi dasar Tahun 2; bonus konsistensi tidak masuk dasar ini.',0,0));
+ if(!r.reward.reached){var rw=REWARDS.find(function(x){return r.actualFY<x.fy;});if(rw){var min=rw.fy-r.actualFY;var term=rw.agency&&rw.agency.minimum?' Reward ini juga mensyaratkan '+rw.agency.minimum+'.':'';items.push(noticeHtml('Reward berikutnya · '+rw.name,'FYAPE kalender perlu mencapai '+money(rw.fy)+'.'+term,r.actualFY,min));}}
+ var box=$('notices');box.innerHTML=items.join('');box.hidden=!items.length;
+}
+function run(){
+ var r=buildScenario();if(!r){$('bigNumber').textContent='—';$('outLabel').textContent='Belum ada hasil';$('outNote').textContent='Masukkan premi lewat keypad, lalu tekan =';$('results').innerHTML='<span class="hint">Isi case dulu untuk menghitung.</span>';return;}
+ s.result=r;var all=getMetrics(r),eligible=all.filter(function(m){return m.value>0;});
+ $('results').innerHTML=eligible.length?eligible.map(function(m){return '<button type="button" class="pill result '+(m.key===s.selected?'on':'')+'" data-result="'+m.key+'">'+esc(m.label)+'</button>';}).join(''):'<span class="hint">Belum ada hasil yang memenuhi syarat.</span>';
+ var want=s.goal==='fyape'?'fyape':s.goal==='commission'?'y1':'total';
+ var pick=eligible.find(function(m){return m.key===want;});
+ if(pick)showMetric(pick);
+ else{$('bigNumber').textContent='—';$('outLabel').textContent='Belum ada hasil';$('outNote').textContent='Belum ada case register yang bisa dihitung.';$('detail').textContent='Pilih hasil yang tersedia setelah memenuhi syarat.';}
+ $('modeLabel').textContent=({fyape:'FYAPE',commission:'Komisi Tahun 1',total:'Total Potensi'}[s.goal]||'FYAPE');
+ renderNotices(r);
+ var registered=s.ledger.filter(function(x){return Number(x.year)===Number(s.year);}).length;
+ setMessage(registered+' case tersimpan untuk '+s.year+(Number(digits(s.draft.premium))>0?' · 1 case aktif ikut dihitung':''),true);
+ renderMemory();
+}
+function addMemory(){
+ if(!(Number(digits(s.draft.premium))>0)){setMessage('Isi premi dulu, lalu tekan M+ untuk menyimpan case.',false);return;}
+ var c=Object.assign({},s.draft,{month:s.month,year:s.year,stamp:Date.now()+Math.random()});
+ s.ledger.push(c);s.draft.premium='';s.draft.count='1';s.active='premium';renderInputs();renderMemory();setMessage(PRODUCTS[c.product].name+' ditambahkan ke '+new Date(s.year,s.month-1,1).toLocaleDateString('id-ID',{month:'long'})+'.',true);run();
+}
+function subtractMemory(){
+ var ix=-1;for(var i=s.ledger.length-1;i>=0;i--)if(Number(s.ledger[i].year)===Number(s.year)&&Number(s.ledger[i].month)===Number(s.month)){ix=i;break;}
+ if(ix<0){setMessage('Belum ada case tersimpan di bulan aktif.',false);return;}
+ var gone=s.ledger.splice(ix,1)[0];renderMemory();setMessage('Case terakhir '+PRODUCTS[gone.product].name+' di bulan aktif dikurangi.',true);run();
+}
+function clearEntry(){if(s.active==='count')s.draft.count='1';else s.draft.premium='';renderInputs();markDirty();setMessage('Input case aktif dikosongkan. Register bulanan tetap tersimpan.',false);}
+function clearMemory(){s.ledger=[];renderMemory();markDirty();setMessage('Register bulanan dikosongkan.',false);}
+function setActive(k){s.active=k;renderInputs();}
+function activeValue(){return s.active==='count'?s.draft.count:s.draft.premium;}
+function setActiveValue(v){if(s.active==='count')s.draft.count=digits(v)||'';else s.draft.premium=digits(v);renderInputs();markDirty();}
+function resetAll(){s={goal:'fyape',bonus:'monthly',active:'premium',month:1,year:new Date().getFullYear(),draft:fresh(),ledger:[],result:null,selected:null};optionList($('product'),Object.keys(PRODUCTS).map(function(k){return {value:k,label:PRODUCTS[k].name};}));syncGoal();syncMonthYear();renderInputs();renderMemory();markDirty();setMessage('Hitungan baru siap.',false);}
+document.querySelectorAll('[data-goal]').forEach(function(b){b.onclick=function(){s.goal=b.dataset.goal;markDirty();syncGoal();};});
+document.querySelectorAll('[data-bonus]').forEach(function(b){b.onclick=function(){s.bonus=b.dataset.bonus;markDirty();syncGoal();};});
+$('product').onchange=function(){s.draft.product=this.value;markDirty();renderInputs();};
+$('annual').onclick=function(){s.draft.pay='annual';markDirty();renderInputs();};
+$('monthly').onclick=function(){s.draft.pay='monthly';markDirty();renderInputs();};
+$('mpp').onchange=function(){s.draft.mpp=this.value;markDirty();};
+$('coverage').onchange=function(){s.draft.coverage=this.value;markDirty();};
+$('monthSel').onchange=function(){s.month=Number(this.value);syncMonthYear();renderMemory();markDirty();};
+$('yearSel').onchange=function(){s.year=Number(this.value);syncMonthYear();renderMemory();markDirty();};
+$('monthRail').onclick=function(e){var b=e.target.closest('[data-month]');if(!b)return;s.month=Number(b.dataset.month);syncMonthYear();renderMemory();markDirty();};
+$('results').onclick=function(e){var b=e.target.closest('[data-result]');if(!b||!s.result)return;var m=getMetrics(s.result).find(function(x){return x.key===b.dataset.result;});if(m)showMetric(m);};
+$('clearAll').onclick=clearEntry;$('memPlus').onclick=addMemory;$('memMinus').onclick=subtractMemory;$('memClear').onclick=clearMemory;$('equals').onclick=run;
+document.querySelectorAll('[data-field]').forEach(function(b){b.onclick=function(){setActive(b.dataset.field);};});
+document.querySelectorAll('[data-key]').forEach(function(b){b.onclick=function(){var v=activeValue();if(b.dataset.key==='clear')clearEntry();else if(b.dataset.key==='back')setActiveValue(v.slice(0,-1));else setActiveValue(v+b.dataset.key);};});
+optionList($('product'),Object.keys(PRODUCTS).map(function(k){return {value:k,label:PRODUCTS[k].name};}));
+syncGoal();syncMonthYear();renderInputs();renderMemory();markDirty();
+})();
+</script></body></html>
