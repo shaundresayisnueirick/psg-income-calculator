@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="theme-color" content="#171f2c"><meta name="description" content="Kalkulator potensi income agen PSG"><link rel="manifest" href="./manifest.webmanifest"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827"><title>Prototype · Kalkulator Potensi Income</title>
 <style>
 :root{--bg:#111827;--panel:#1b2433;--panel2:#222e40;--line:#35445a;--gold:#d6b36a;--gold2:#f0d99d;--text:#f7f5ef;--muted:#aab4c3;--green:#73d2a0}
@@ -489,4 +489,4 @@ document.querySelectorAll('[data-key]').forEach(function(b){b.onclick=function()
 optionList($('product'),Object.keys(PRODUCTS).map(function(k){return {value:k,label:PRODUCTS[k].name};}));
 syncGoal();syncMonthYear();renderInputs();renderMemory();markDirty();
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(e){console.warn('Service worker gagal terdaftar',e);});});}</script></body></html>
